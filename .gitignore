@@ -1,0 +1,11 @@
+# Local generated or temporary artifacts
+build/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+~$*
+*.tmp
+*.bak
+.env
+.pbi/localSettings.json
