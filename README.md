@@ -9,7 +9,7 @@ The project answers three practical questions: **Where is revenue concentrated? 
 
 > **Dataset:** Synthetic Salesforce-style CRM data, September–December 2026. This is an independent learning project, with no live Salesforce integration or actual customer data.
 
-**Repository status:** Packaging in progress. The folder structure and this overview are available. SQL, datasets, final PBIX, screenshots and detailed evidence are being added in subsequent steps. The project results below describe the tested local project.
+**Repository status:** Packaging in progress. The folder structure and this overview are available. SQL scripts, seven CSV datasets, the rebuilt SQLite database and SQL validation evidence are now available. Final PBIX, screenshots and detailed DAX evidence are being added in subsequent steps. The project results below describe the tested local project.
 
 ## Results at a glance
 
@@ -117,7 +117,13 @@ The suite initially reported 45 mismatches. Corrections addressed global audit s
 
 ## Running the project
 
-The runnable artifacts are still being uploaded. Once available, the workflow will be:
+The SQL and data pipeline is runnable now. See the [SQL execution guide](sql/README.md) and [SQL validation results](testing/SQL_Validation_Results.md).
+
+```sh
+python rebuild.py
+```
+
+This creates a fresh `build/` folder and protects existing builds from overwrite. The Power BI report upload is pending. The full workflow is:
 
 1. Rebuild the synthetic dataset in SQLite using the supplied seed and modeling scripts.
 2. Export or use the validated CSV snapshot.
@@ -125,7 +131,7 @@ The runnable artifacts are still being uploaded. Once available, the workflow wi
 4. Refresh, confirm the audit totals and run the corrected regression query in DAX Query View.
 5. Test report navigation, slicers and reset controls.
 
-Exact commands and file links will be added alongside the artifacts.
+SQL commands are documented in the execution guide. Power BI file links will be added when that upload is complete.
 
 ## Limitations
 

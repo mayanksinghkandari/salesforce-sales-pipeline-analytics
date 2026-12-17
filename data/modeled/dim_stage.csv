@@ -1,0 +1,6 @@
+stage_key,stage_name,stage_category,stage_order,is_closed,is_won
+1,Qualification,Open,1,0,0
+2,Proposal,Open,2,0,0
+3,Negotiation,Open,3,0,0
+4,Closed Won,Closed,4,1,1
+5,Closed Lost,Closed,5,1,0
