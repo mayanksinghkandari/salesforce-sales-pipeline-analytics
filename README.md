@@ -9,7 +9,7 @@ The project answers three practical questions: **Where is revenue concentrated? 
 
 > **Dataset:** Synthetic Salesforce-style CRM data, September–December 2026. This is an independent learning project, with no live Salesforce integration or actual customer data.
 
-**Repository status:** Packaging in progress. The folder structure and this overview are available. SQL scripts, seven CSV datasets, the rebuilt SQLite database and SQL validation evidence are now available. The supplied PBIX is now available; ten author-supplied screenshots are now available; detailed DAX evidence is being added in subsequent steps. The project results below describe the tested local project.
+**Repository status:** Core project assets are uploaded: SQL, seven CSVs, rebuilt SQLite database, supplied PBIX, ten screenshots, eight technical documents, 97-measure dictionary, regression evidence and architecture diagrams. See the [repository audit](testing/Repository_Audit.md) for remaining release limitations.
 
 ## Results at a glance
 
@@ -101,7 +101,7 @@ The suite initially reported 45 mismatches. Corrections addressed global audit s
 - Save/reopen, successful refresh and final UI verification were confirmed by the author.
 - Three currency-average comparisons allow an absolute tolerance of ₹0.0001. Other comparisons use strict equality on the suite's formatted values, preserving blank-versus-zero distinctions.
 
-**Evidence boundary:** 505/505 means the defined checks passed. It does not establish correctness for every possible filter combination. The native model was inspected offline; subsequent UI corrections were author-confirmed and have not been independently re-inspected. Detailed test files will be added to [testing/](testing/).
+**Evidence boundary:** 505/505 means the defined checks passed. It does not establish correctness for every possible filter combination. The native model was inspected offline; subsequent UI corrections were author-confirmed and have not been independently re-inspected. The [runtime query and evidence](testing/README.md) are available.
 
 ## Repository organization
 
@@ -110,9 +110,9 @@ The suite initially reported 45 mismatches. Corrections addressed global audit s
 | [data/](data/) | Raw, cleaned and modeled synthetic CSVs |
 | [database/](database/) | Reproducible SQLite database |
 | [sql/](sql/) | Exploration, quality audit, cleaning, modeling, business analysis and validation |
-| [powerbi/](powerbi/) | Final native report and Power Query definitions |
+| [powerbi/](powerbi/) | Supplied native report and refresh instructions |
 | [dax/](dax/) | Exact saved measure catalogue |
-| [dashboards/](dashboards/) | Final page screenshots |
+| [dashboards/](dashboards/) | Supplied page screenshots with caveats |
 | [documentation/](documentation/) | Requirements, dictionaries, KPI definitions, findings and limitations |
 | [architecture/](architecture/) | Data flow and star-schema diagrams |
 | [testing/](testing/) | Regression queries and validation evidence |
