@@ -22,7 +22,7 @@ Scope: repository tree and Markdown content at commit `fdb1d9fa01d99f43d9328d296
 - The supplied PBIX is byte-identical to the earlier inspected file. Later claimed UI fixes are not independently established in that binary.
 - Screenshots retain Desktop chrome. Pipeline is Web-filtered; Source Performance centre label is truncated. Other visible issues are recorded in the gallery.
 - The 505/505 PASS, refresh and save/reopen results were supplied by the author. No new Desktop execution was performed in this audit.
-- The Power Query export directory contains only a placeholder. Refresh instructions are supplied, but standalone M exports are not yet published.
+- Six standalone portable Power Query templates and setup instructions are now published. Paths match the repository CSV layout and column counts were checked; Desktop execution of these adapted templates remains unverified.
 - Mermaid diagrams are provided as Markdown, not standalone PNG exports.
 - No public-release action was taken. Review these limitations before presenting the repository as a finalized UI release.
 
