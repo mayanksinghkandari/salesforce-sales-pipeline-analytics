@@ -1,0 +1,1228 @@
+[
+  {
+    "TableName": "_Measures",
+    "Name": "ABC Account Count",
+    "Expression": "\nVAR AccountTable =\n    ADDCOLUMNS(\n        VALUES(dim_account[account_id]),\n        \"@Category\", [Account ABC Category Logic]\n    )\n\nVAR SelectedCategories =\n    VALUES(dim_abc[ABC Category])\n\nRETURN\n    COALESCE(\n        COUNTROWS(\n            FILTER(\n                AccountTable,\n                [@Category] IN SelectedCategories\n            )\n        ),\n        0\n    )",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Account ABC Category Logic"
+    ]
+  },
+  {
+    "TableName": "dim_abc",
+    "Name": "ABC Category Background Color",
+    "Expression": "\nSWITCH(\n    [Account ABC Category],\n    \"A\", \"#DCFCE7\",\n    \"B\", \"#FEF3C7\",\n    \"C\", \"#E2E8F0\",\n    BLANK()\n)",
+    "FormatString": null,
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Account ABC Category"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "ABC Won Deal Value",
+    "Expression": "\nVAR AccountTable =\n    ADDCOLUMNS(\n        VALUES(dim_account[account_id]),\n        \"@Category\", [Account ABC Category Logic],\n        \"@WonValue\", COALESCE([Won Deal Value], 0)\n    )\n\nVAR SelectedCategories =\n    VALUES(dim_abc[ABC Category])\n\nRETURN\n    COALESCE(\n        SUMX(\n            FILTER(\n                AccountTable,\n                [@Category] IN SelectedCategories\n            ),\n            [@WonValue]\n        ),\n        0\n    )",
+    "FormatString": "\"₹\"\\ #,0.00;#,0.00\\ -\"₹\";\"₹\"\\ #,0.00",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Account ABC Category Logic",
+      "Won Deal Value"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "ABC Won Value Contribution %",
+    "Expression": "\nDIVIDE(\n    [ABC Won Deal Value],\n    CALCULATE(\n        [Won Deal Value],\n        REMOVEFILTERS(dim_abc)\n    )\n)",
+    "FormatString": "0.00%;-0.00%;0.00%",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "ABC Won Deal Value",
+      "Won Deal Value"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Account ABC Category",
+    "Expression": "\nIF(\n    ISINSCOPE(dim_account[account_id]),\n    [Account ABC Category Logic],\n    BLANK()\n)",
+    "FormatString": null,
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Account ABC Category Logic"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Account ABC Category Logic",
+    "Expression": "\nVAR CurrentAccount =\n    SELECTEDVALUE(dim_account[account_id])\n\nVAR CurrentValue =\n    COALESCE([Won Deal Value], 0)\n\nVAR AccountTable =\n    ADDCOLUMNS(\n        ALLSELECTED(dim_account[account_id]),\n        \"@WonValue\", COALESCE([Won Deal Value], 0)\n    )\n\nVAR PreviousValue =\n    SUMX(\n        FILTER(\n            AccountTable,\n            [@WonValue] > CurrentValue\n                ||\n            (\n                [@WonValue] = CurrentValue\n                    &&\n                dim_account[account_id] < CurrentAccount\n            )\n        ),\n        [@WonValue]\n    )\n\nVAR TotalWonValue =\n    SUMX(\n        AccountTable,\n        [@WonValue]\n    )\n\nVAR PreviousPct =\n    DIVIDE(PreviousValue, TotalWonValue, 0)\n\nRETURN\n    IF(\n        NOT HASONEVALUE(dim_account[account_id]),\n        BLANK(),\n        SWITCH(\n            TRUE(),\n            CurrentValue = 0, \"C\",\n            PreviousPct < 0.80, \"A\",\n            PreviousPct < 0.95, \"B\",\n            \"C\"\n        )\n    )",
+    "FormatString": null,
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Won Deal Value"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Account Performance Rank",
+    "Expression": "\nIF(\n    ISINSCOPE(dim_account[account_id]),\n    RANKX(\n        ALL(dim_account[account_id]),\n        COALESCE([Won Deal Value], 0),\n        ,\n        DESC,\n        DENSE\n    )\n)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Won Deal Value"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Account Sequential Rank",
+    "Expression": "\nVAR CurrentAccount =\n    SELECTEDVALUE(dim_account[account_id])\n\nVAR CurrentValue =\n    COALESCE([Won Deal Value], 0)\n\nVAR AccountTable =\n    ADDCOLUMNS(\n        ALLSELECTED(dim_account[account_id]),\n        \"@WonValue\", COALESCE([Won Deal Value], 0)\n    )\n\nRETURN\n    IF(\n        ISINSCOPE(dim_account[account_id]),\n        1 +\n        COUNTROWS(\n            FILTER(\n                AccountTable,\n                [@WonValue] > CurrentValue\n                    ||\n                (\n                    [@WonValue] = CurrentValue\n                    &&\n                    dim_account[account_id] < CurrentAccount\n                )\n            )\n        )\n    )",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Won Deal Value"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Account Won Value Contribution %",
+    "Expression": "\nDIVIDE(\n    [Won Deal Value],\n    CALCULATE(\n        [Won Deal Value],\n        ALLSELECTED(dim_account[account_id])\n    )\n)",
+    "FormatString": "0.00%;-0.00%;0.00%",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Won Deal Value"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Audit Status Color",
+    "Expression": "\nSWITCH(\n    [Overall Audit Status],\n    \"PASS\", \"#15803D\",\n    \"FAIL\", \"#B91C1C\",\n    \"#64748B\"\n)",
+    "FormatString": null,
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Overall Audit Status"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Average Deal Value",
+    "Expression": "\nAVERAGE(fact_opportunities[amount_inr])",
+    "FormatString": "\"₹\"#,0.00;#,0.00\\ -\"₹\";\"₹\"#,0.00",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Average Lost Deal Value",
+    "Expression": "\nDIVIDE(\n    [Lost Deal Value],\n    [Lost Opportunities]\n)",
+    "FormatString": "\"₹\"\\ #,0.00;#,0.00\\ -\"₹\";\"₹\"\\ #,0.00",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Lost Deal Value",
+      "Lost Opportunities"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Average Lost Sales Cycle Days",
+    "Expression": "\nCALCULATE(\n    [Average Sales Cycle Days],\n    dim_stage[is_closed] = 1,\n    dim_stage[is_won] = 0\n)",
+    "FormatString": null,
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Average Sales Cycle Days"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Average Open Deal Value",
+    "Expression": "\nDIVIDE(\n    [Open Pipeline Value],\n    [Open Opportunities]\n)",
+    "FormatString": "\"₹\"\\ #,0.00;#,0.00\\ -\"₹\";\"₹\"\\ #,0.00",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Open Opportunities",
+      "Open Pipeline Value"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Average Sales Cycle Days",
+    "Expression": "\nAVERAGEX(\n    FILTER(\n        fact_opportunities,\n        NOT ISBLANK(fact_opportunities[closed_date_key])\n    ),\n    VAR CreatedDate =\n        RELATED(dim_date[full_date])\n    VAR ClosedDate =\n        LOOKUPVALUE(\n            dim_date[full_date],\n            dim_date[date_key],\n            fact_opportunities[closed_date_key]\n        )\n    RETURN\n        DATEDIFF(CreatedDate, ClosedDate, DAY)\n)",
+    "FormatString": null,
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Average Sales Cycle Days by Close Date",
+    "Expression": "\nCALCULATE(\n    AVERAGEX(\n        FILTER(\n            fact_opportunities,\n            NOT ISBLANK(fact_opportunities[closed_date_key])\n        ),\n        VAR CreatedDate =\n            LOOKUPVALUE(\n                dim_date[full_date],\n                dim_date[date_key],\n                fact_opportunities[created_date_key]\n            )\n        VAR ClosedDate =\n            LOOKUPVALUE(\n                dim_date[full_date],\n                dim_date[date_key],\n                fact_opportunities[closed_date_key]\n            )\n        RETURN\n            DATEDIFF(CreatedDate, ClosedDate, DAY)\n    ),\n    USERELATIONSHIP(\n        fact_opportunities[closed_date_key],\n        dim_date[date_key]\n    )\n)",
+    "FormatString": "0.00",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Average Won Deal Value",
+    "Expression": "\nDIVIDE(\n    [Won Deal Value],\n    [Won Opportunities]\n)",
+    "FormatString": "\"₹\"\\ #,0.00;#,0.00\\ -\"₹\";\"₹\"\\ #,0.00",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Won Deal Value",
+      "Won Opportunities"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Average Won Deal Value by Close Date",
+    "Expression": "\nDIVIDE(\n    [Won Deal Value by Close Date],\n    [Won Opportunities by Close Date]\n)",
+    "FormatString": "\"₹\"\\ #,0.00;#,0.00\\ -\"₹\";\"₹\"\\ #,0.00",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Won Deal Value by Close Date",
+      "Won Opportunities by Close Date"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Average Won Sales Cycle Days",
+    "Expression": "\nCALCULATE(\n    [Average Sales Cycle Days],\n    dim_stage[is_won] = 1\n)",
+    "FormatString": null,
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Average Sales Cycle Days"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Best Performing Source",
+    "Expression": "\nVAR TopSource =\n    TOPN(\n        1,\n        ADDCOLUMNS(\n            VALUES(dim_source[source_name]),\n            \"@WonValue\", [Won Deal Value]\n        ),\n        [@WonValue], DESC,\n        dim_source[source_name], ASC\n    )\nRETURN\n    CONCATENATEX(\n        TopSource,\n        dim_source[source_name],\n        \", \"\n    )",
+    "FormatString": null,
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Won Deal Value"
+    ]
+  },
+  {
+    "TableName": "dim_abc",
+    "Name": "Category A Accounts",
+    "Expression": "\nCALCULATE(\n    [ABC Account Count],\n    'dim_abc'[ABC Category] = \"A\"\n)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "ABC Account Count"
+    ]
+  },
+  {
+    "TableName": "fact_opportunities",
+    "Name": "Clean Deal Value",
+    "Expression": "\nCALCULATE(\n    SUM('fact_opportunities'[amount_inr]),\n    REMOVEFILTERS()\n)",
+    "FormatString": "\\$#,0.###############;(\\$#,0.###############);\\$#,0.###############",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "fact_opportunities",
+    "Name": "Clean Records",
+    "Expression": "\nCALCULATE(\n    COUNTROWS('fact_opportunities'),\n    REMOVEFILTERS()\n)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Clean Unique Opportunities",
+    "Expression": "\nDISTINCTCOUNT(fact_opportunities[opportunity_id])",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Closed Deal Value",
+    "Expression": "\n[Won Deal Value] + [Lost Deal Value]",
+    "FormatString": "\"₹\"\\ #,0.00;#,0.00\\ -\"₹\";\"₹\"\\ #,0.00",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Lost Deal Value",
+      "Won Deal Value"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Closed Deals Missing Closing Date",
+    "Expression": "\nCOALESCE(\n    COUNTROWS(\n        FILTER(\n            fact_opportunities,\n            RELATED(dim_stage[is_closed]) = 1\n            && ISBLANK(fact_opportunities[closed_date_key])\n        )\n    ),\n    0\n)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Closed Opportunities",
+    "Expression": "\nCALCULATE(\n    [Total Opportunities],\n    dim_stage[is_closed] = 1\n)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Total Opportunities"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Closed Opportunities Card",
+    "Expression": "\nCOALESCE(\n    [Closed Opportunities],\n    0\n)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Closed Opportunities"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Cumulative Account %",
+    "Expression": "\nDIVIDE(\n    [Account Sequential Rank],\n    CALCULATE(\n        DISTINCTCOUNT(dim_account[account_id]),\n        REMOVEFILTERS(dim_account)\n    )\n)",
+    "FormatString": "0.00%;-0.00%;0.00%",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Account Sequential Rank"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Cumulative Account Won Value",
+    "Expression": "\nVAR CurrentRank =\n    [Account Sequential Rank]\n\nVAR AccountTable =\n    ADDCOLUMNS(\n        ALLSELECTED(dim_account[account_id]),\n        \"@WonValue\", COALESCE([Won Deal Value], 0)\n    )\n\nRETURN\n    IF(\n        ISINSCOPE(dim_account[account_id]),\n        SUMX(\n            TOPN(\n                CurrentRank,\n                AccountTable,\n                [@WonValue], DESC,\n                dim_account[account_id], ASC\n            ),\n            [@WonValue]\n        )\n    )",
+    "FormatString": "\"₹\"\\ #,0.00;#,0.00\\ -\"₹\";\"₹\"\\ #,0.00",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Account Sequential Rank",
+      "Won Deal Value"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Cumulative Account Won Value %",
+    "Expression": "\nDIVIDE(\n    [Cumulative Account Won Value],\n    CALCULATE(\n        [Won Deal Value],\n        ALLSELECTED(dim_account)\n    )\n)",
+    "FormatString": "0.00%;-0.00%;0.00%",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Cumulative Account Won Value",
+      "Won Deal Value"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Cumulative Win Rate %",
+    "Expression": "\nDIVIDE(\n    [Cumulative Won Opportunities],\n    CALCULATE(\n        [Opportunities Closed by Date],\n        DATESYTD(dim_date[full_date])\n    )\n)",
+    "FormatString": "0.00%;-0.00%;0.00%",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Cumulative Won Opportunities",
+      "Opportunities Closed by Date"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Cumulative Won Deal Value",
+    "Expression": "\nVAR CurrentDate =\n    MAX(dim_date[full_date])\nRETURN\n    CALCULATE(\n        [Won Deal Value by Close Date],\n        FILTER(\n            ALLSELECTED(dim_date),\n            dim_date[full_date] <= CurrentDate\n        )\n    )",
+    "FormatString": "\"₹\"\\ #,0;#,0\\ -\"₹\";\"₹\"\\ #,0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Won Deal Value by Close Date"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Cumulative Won Opportunities",
+    "Expression": "\nCALCULATE(\n    [Won Opportunities by Close Date],\n    DATESYTD(dim_date[full_date])\n)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Won Opportunities by Close Date"
+    ]
+  },
+  {
+    "TableName": "fact_opportunities",
+    "Name": "Data Retention Rate",
+    "Expression": "\nDIVIDE(\n    [Clean Records],\n    [Raw Records]\n)",
+    "FormatString": "0.00%;-0.00%;0.00%",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Clean Records",
+      "Raw Records"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Duplicate Excess Value",
+    "Expression": "\nCOALESCE(\n    SUMX(\n        VALUES('opportunities_raw'[opportunity_id]),\n        VAR Occurrences =\n            CALCULATE(\n                COUNTROWS('opportunities_raw')\n            )\n        VAR RecordedValue =\n            CALCULATE(\n                SUM('opportunities_raw'[amount_inr])\n            )\n        VAR OriginalValue =\n            CALCULATE(\n                MAX('opportunities_raw'[amount_inr])\n            )\n        RETURN\n            IF(\n                Occurrences > 1,\n                RecordedValue - OriginalValue,\n                0\n            )\n    ),\n    0\n)",
+    "FormatString": "\"₹\"\\ #,0;#,0\\ -\"₹\";\"₹\"\\ #,0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "fact_opportunities",
+    "Name": "Duplicate Financial Impact",
+    "Expression": "\n[Raw Deal Value] - [Clean Deal Value]",
+    "FormatString": "\"₹\"\\ #,0.00;#,0.00\\ -\"₹\";\"₹\"\\ #,0.00",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Clean Deal Value",
+      "Raw Deal Value"
+    ]
+  },
+  {
+    "TableName": "fact_opportunities",
+    "Name": "Duplicate Record Rate",
+    "Expression": "\nDIVIDE(\n    [Duplicate Records Removed],\n    [Raw Records]\n)",
+    "FormatString": "0.00%;-0.00%;0.00%",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Duplicate Records Removed",
+      "Raw Records"
+    ]
+  },
+  {
+    "TableName": "fact_opportunities",
+    "Name": "Duplicate Records Removed",
+    "Expression": "\n[Raw Records] - [Clean Records]",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Clean Records",
+      "Raw Records"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Excess Duplicate Records",
+    "Expression": "\nCOALESCE(\n    SUMX(\n        VALUES('opportunities_raw'[opportunity_id]),\n        VAR Occurrences =\n            CALCULATE(\n                COUNTROWS('opportunities_raw')\n            )\n        RETURN\n            MAX(Occurrences - 1, 0)\n    ),\n    0\n)",
+    "FormatString": "#,0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Financial Reconciliation Value",
+    "Expression": "\nSWITCH(\n    SELECTEDVALUE(\n        dim_reconciliation[Reconciliation Stage]\n    ),\n    \"Raw Deal Value\", [Raw Deal Value],\n    \"Duplicate Adjustment\", -[Duplicate Financial Impact],\n    BLANK()\n)",
+    "FormatString": "\"₹\"\\ #,0.00;#,0.00\\ -\"₹\";\"₹\"\\ #,0.00",
+    "DisplayFolder": "Data Quality & Audit",
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Duplicate Financial Impact",
+      "Raw Deal Value"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Invalid Date Sequence",
+    "Expression": "\nCOALESCE(\n    COUNTROWS(\n        FILTER(\n            fact_opportunities,\n            NOT ISBLANK(fact_opportunities[closed_date_key])\n            && fact_opportunities[closed_date_key]\n                < fact_opportunities[created_date_key]\n        )\n    ),\n    0\n)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Lost Deal Value",
+    "Expression": "\nCALCULATE(\n    [Total Deal Value],\n    dim_stage[is_closed] = 1,\n    dim_stage[is_won] = 0\n)",
+    "FormatString": "\"₹\"\\ #,0.00;#,0.00\\ -\"₹\";\"₹\"\\ #,0.00",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Total Deal Value"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Lost Deal Value by Close Date",
+    "Expression": "\nCALCULATE(\n    [Lost Deal Value],\n    USERELATIONSHIP(\n        fact_opportunities[closed_date_key],\n        dim_date[date_key]\n    )\n)",
+    "FormatString": "\"₹\"\\ #,0;#,0\\ -\"₹\";\"₹\"\\ #,0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Lost Deal Value"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Lost Opportunities",
+    "Expression": "\nCALCULATE(\n    [Total Opportunities],\n    dim_stage[is_closed] = 1,\n    dim_stage[is_won] = 0\n)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Total Opportunities"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Lost Opportunities Card",
+    "Expression": "\nCOALESCE(\n    [Lost Opportunities],\n    0\n)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Lost Opportunities"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Lost Opportunities by Close Date",
+    "Expression": "\nCALCULATE(\n    [Lost Opportunities],\n    USERELATIONSHIP(\n        fact_opportunities[closed_date_key],\n        dim_date[date_key]\n    )\n)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Lost Opportunities"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Maximum Sales Cycle Days",
+    "Expression": "\nMAXX(\n    FILTER(\n        fact_opportunities,\n        NOT ISBLANK(fact_opportunities[closed_date_key])\n    ),\n    DATEDIFF(\n        RELATED(dim_date[full_date]),\n        LOOKUPVALUE(\n            dim_date[full_date],\n            dim_date[date_key],\n            fact_opportunities[closed_date_key]\n        ),\n        DAY\n    )\n)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Minimum Sales Cycle Days",
+    "Expression": "\nMINX(\n    FILTER(\n        fact_opportunities,\n        NOT ISBLANK(fact_opportunities[closed_date_key])\n    ),\n    DATEDIFF(\n        RELATED(dim_date[full_date]),\n        LOOKUPVALUE(\n            dim_date[full_date],\n            dim_date[date_key],\n            fact_opportunities[closed_date_key]\n        ),\n        DAY\n    )\n)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Missing Mandatory Fields",
+    "Expression": "\nCOALESCE(\n    COUNTROWS(\n        FILTER(\n            fact_opportunities,\n            ISBLANK(fact_opportunities[opportunity_id])\n            || TRIM(fact_opportunities[opportunity_id]) = \"\"\n            || ISBLANK(fact_opportunities[account_key])\n            || ISBLANK(fact_opportunities[source_key])\n            || ISBLANK(fact_opportunities[stage_key])\n            || ISBLANK(fact_opportunities[created_date_key])\n            || ISBLANK(fact_opportunities[amount_inr])\n        )\n    ),\n    0\n)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "MoM Growth Color",
+    "Expression": "\nSWITCH(\n    TRUE(),\n    ISBLANK([MoM Won Value Growth %]), \"#9CA3AF\",\n    [MoM Won Value Growth %] > 0, \"#2E7D32\",\n    [MoM Won Value Growth %] < 0, \"#D32F2F\",\n    \"#9CA3AF\"\n)",
+    "FormatString": null,
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "MoM Won Value Growth %"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "MoM Growth Matrix %",
+    "Expression": "\nIF(\n    ISINSCOPE(dim_date[year_month]),\n    [MoM Won Value Growth %],\n    BLANK()\n)",
+    "FormatString": "0.00%;-0.00%;0.00%",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "MoM Won Value Growth %"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "MoM Won Value Growth %",
+    "Expression": "\nVAR CurrentValue =\n    [Won Deal Value by Close Date]\nVAR PreviousValue =\n    [Previous Month Won Deal Value]\nRETURN\n    DIVIDE(\n        CurrentValue - PreviousValue,\n        PreviousValue\n    )",
+    "FormatString": "0.00%;-0.00%;0.00%",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Previous Month Won Deal Value",
+      "Won Deal Value by Close Date"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Negative Deal Values",
+    "Expression": "\nCOALESCE(\n    COUNTROWS(\n        FILTER(\n            fact_opportunities,\n            fact_opportunities[amount_inr] < 0\n        )\n    ),\n    0\n)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Open Deals With Closing Date",
+    "Expression": "\nCOALESCE(\n    COUNTROWS(\n        FILTER(\n            fact_opportunities,\n            RELATED(dim_stage[is_closed]) = 0\n            && NOT ISBLANK(fact_opportunities[closed_date_key])\n        )\n    ),\n    0\n)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Open Opportunities",
+    "Expression": "\nCALCULATE(\n    [Total Opportunities],\n    dim_stage[is_closed] = 0\n)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Total Opportunities"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Open Pipeline Value",
+    "Expression": "\nCOALESCE(\n    CALCULATE(\n        SUM(fact_opportunities[amount_inr]),\n        KEEPFILTERS(dim_stage[is_closed] = 0)\n    ),\n    0\n)",
+    "FormatString": "\"₹\"\\ #,0.00;#,0.00\\ -\"₹\";\"₹\"\\ #,0.00",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Opportunities Closed by Date",
+    "Expression": "\nCALCULATE(\n    [Closed Opportunities],\n    USERELATIONSHIP(\n        fact_opportunities[closed_date_key],\n        dim_date[date_key]\n    )\n)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Closed Opportunities"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Opportunities Created",
+    "Expression": "\nCOALESCE([Total Opportunities], 0)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Total Opportunities"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Overall Audit Status",
+    "Expression": "\nIF(\n    [Clean Records] > 0\n        && [Total Data Quality Issues] = 0,\n    \"PASS\",\n    \"FAIL\"\n)",
+    "FormatString": null,
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Clean Records",
+      "Total Data Quality Issues"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Pareto Threshold %",
+    "Expression": "0.80",
+    "FormatString": "0%;-0%;0%",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Previous Month Won Deal Value",
+    "Expression": "\nCALCULATE(\n    [Won Deal Value by Close Date],\n    DATEADD(\n        dim_date[full_date],\n        -1,\n        MONTH\n    )\n)",
+    "FormatString": "\"₹\"\\ #,0.00;#,0.00\\ -\"₹\";\"₹\"\\ #,0.00",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Won Deal Value by Close Date"
+    ]
+  },
+  {
+    "TableName": "fact_opportunities",
+    "Name": "Raw Deal Value",
+    "Expression": "\nCALCULATE(\n    SUM('opportunities_raw'[amount_inr]),\n    REMOVEFILTERS()\n)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Raw Duplicate Records",
+    "Expression": "\n[Raw Records] - [Raw Unique Opportunities]",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Raw Records",
+      "Raw Unique Opportunities"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Raw Records",
+    "Expression": "\nCALCULATE(\n    COUNTROWS('opportunities_raw'),\n    REMOVEFILTERS()\n)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Raw Unique Opportunities",
+    "Expression": "\nDISTINCTCOUNT(opportunities_raw[opportunity_id])",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Record Occurrences",
+    "Expression": "\nCOUNTROWS(opportunities_raw)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Recorded Deal Value",
+    "Expression": "\nSUM(opportunities_raw[amount_inr])",
+    "FormatString": "\"₹\"\\ #,0;#,0\\ -\"₹\";\"₹\"\\ #,0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Referential Integrity Status",
+    "Expression": "\nIF(\n    [Total Foreign Key Violations] = 0\n        && [Missing Mandatory Fields] = 0,\n    \"PASS\",\n    \"FAIL\"\n)",
+    "FormatString": null,
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Missing Mandatory Fields",
+      "Total Foreign Key Violations"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Remaining Duplicate Records",
+    "Expression": "\n[Clean Records] - [Clean Unique Opportunities]",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Clean Records",
+      "Clean Unique Opportunities"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Source Performance Rank",
+    "Expression": "\nIF(\n    ISINSCOPE(dim_source[source_name]),\n    RANKX(\n        ALL(dim_source[source_name]),\n        [Won Deal Value],\n        ,\n        DESC,\n        DENSE\n    )\n)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Won Deal Value"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Source Won Value Contribution %",
+    "Expression": "\nDIVIDE(\n    [Won Deal Value],\n    CALCULATE(\n        [Won Deal Value],\n        REMOVEFILTERS(dim_source)\n    )\n)",
+    "FormatString": "0.00%;-0.00%;0.00%",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Won Deal Value"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Stage Background Color",
+    "Expression": "\nSWITCH(\n    SELECTEDVALUE(dim_stage[stage_name]),\n    \"Qualification\", \"#DBEAFE\",\n    \"Proposal\", \"#BFDBFE\",\n    \"Negotiation\", \"#FEF3C7\",\n    \"Closed Won\", \"#DCFCE7\",\n    \"Closed Lost\", \"#FEE2E2\",\n    \"#FFFFFF\"\n)",
+    "FormatString": null,
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Stage Deal Value Contribution %",
+    "Expression": "\nDIVIDE(\n    [Total Deal Value],\n    CALCULATE(\n        [Total Deal Value],\n        REMOVEFILTERS(dim_stage)\n    )\n)",
+    "FormatString": "0.00%;-0.00%;0.00%",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Total Deal Value"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Top 10 Account Contribution %",
+    "Expression": "\nVAR AccountTable =\n    ADDCOLUMNS(\n        ALLSELECTED(dim_account[account_id]),\n        \"@WonValue\", [Won Deal Value]\n    )\nVAR Top10Accounts =\n    TOPN(\n        10,\n        AccountTable,\n        [@WonValue], DESC,\n        dim_account[account_id], ASC\n    )\nVAR Top10Value =\n    SUMX(Top10Accounts, [@WonValue])\nVAR TotalWonValue =\n    SUMX(AccountTable, [@WonValue])\nRETURN\n    DIVIDE(Top10Value, TotalWonValue)",
+    "FormatString": "0.00%;-0.00%;0.00%",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Won Deal Value"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Top Performing Account",
+    "Expression": "\nVAR AccountTable =\n    ADDCOLUMNS(\n        VALUES(dim_account[account_id]),\n        \"@WonValue\", [Won Deal Value]\n    )\nVAR TopAccount =\n    TOPN(\n        1,\n        FILTER(AccountTable, [@WonValue] > 0),\n        [@WonValue], DESC,\n        dim_account[account_id], ASC\n    )\nRETURN\n    MAXX(\n        TopAccount,\n        dim_account[account_id]\n    )",
+    "FormatString": null,
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Won Deal Value"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Total Accounts",
+    "Expression": "\nDISTINCTCOUNT(fact_opportunities[account_key])",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Total Data Quality Issues",
+    "Expression": "\nCALCULATE(\n    COALESCE([Remaining Duplicate Records], 0)\n        + COALESCE([Missing Mandatory Fields], 0)\n        + COALESCE([Negative Deal Values], 0)\n        + COALESCE([Invalid Date Sequence], 0)\n        + COALESCE([Closed Deals Missing Closing Date], 0)\n        + COALESCE([Open Deals With Closing Date], 0)\n        + COALESCE([Total Foreign Key Violations], 0),\n    REMOVEFILTERS()\n)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Closed Deals Missing Closing Date",
+      "Invalid Date Sequence",
+      "Missing Mandatory Fields",
+      "Negative Deal Values",
+      "Open Deals With Closing Date",
+      "Remaining Duplicate Records",
+      "Total Foreign Key Violations"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Total Deal Value",
+    "Expression": "\nSUM(fact_opportunities[amount_inr])",
+    "FormatString": "\"₹\"#,0.00;#,0.00\\ -\"₹\";\"₹\"#,0.00",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Total Foreign Key Violations",
+    "Expression": "\n    [Unmatched Account Keys]\n    + [Unmatched Source Keys]\n    + [Unmatched Stage Keys]\n    + [Unmatched Created Date Keys]\n    + [Unmatched Closed Date Keys]",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Unmatched Account Keys",
+      "Unmatched Closed Date Keys",
+      "Unmatched Created Date Keys",
+      "Unmatched Source Keys",
+      "Unmatched Stage Keys"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Total Opportunities",
+    "Expression": "\nCOUNTROWS(fact_opportunities)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Total Sources",
+    "Expression": "\nDISTINCTCOUNT(fact_opportunities[source_key])",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Unique Opportunities",
+    "Expression": "\nDISTINCTCOUNT(fact_opportunities[opportunity_id])",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Unmatched Account Keys",
+    "Expression": "\nCOALESCE(\n    COUNTROWS(\n        FILTER(\n            fact_opportunities,\n            NOT (\n                fact_opportunities[account_key]\n                    IN ALL(dim_account[account_key])\n            )\n        )\n    ),\n    0\n)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Unmatched Closed Date Keys",
+    "Expression": "\nCOALESCE(\n    COUNTROWS(\n        FILTER(\n            fact_opportunities,\n            NOT ISBLANK(fact_opportunities[closed_date_key])\n            &&\n            NOT (\n                fact_opportunities[closed_date_key]\n                    IN ALL(dim_date[date_key])\n            )\n        )\n    ),\n    0\n)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Unmatched Created Date Keys",
+    "Expression": "\nCOALESCE(\n    COUNTROWS(\n        FILTER(\n            fact_opportunities,\n            NOT (\n                fact_opportunities[created_date_key]\n                    IN ALL(dim_date[date_key])\n            )\n        )\n    ),\n    0\n)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Unmatched Source Keys",
+    "Expression": "\nCOALESCE(\n    COUNTROWS(\n        FILTER(\n            fact_opportunities,\n            NOT (\n                fact_opportunities[source_key]\n                    IN ALL(dim_source[source_key])\n            )\n        )\n    ),\n    0\n)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Unmatched Stage Keys",
+    "Expression": "\nCOALESCE(\n    COUNTROWS(\n        FILTER(\n            fact_opportunities,\n            NOT (\n                fact_opportunities[stage_key]\n                    IN ALL(dim_stage[stage_key])\n            )\n        )\n    ),\n    0\n)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Value Based Win Rate %",
+    "Expression": "\nDIVIDE(\n    [Won Deal Value],\n    [Closed Deal Value]\n)",
+    "FormatString": "0.00%;-0.00%;0.00%",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Closed Deal Value",
+      "Won Deal Value"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Win Rate %",
+    "Expression": "\nDIVIDE(\n    COALESCE([Won Opportunities], 0),\n    [Closed Opportunities]\n)",
+    "FormatString": "0.00%;-0.00%;0.00%",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Closed Opportunities",
+      "Won Opportunities"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Win Rate by Close Date %",
+    "Expression": "\nDIVIDE(\n    [Won Opportunities by Close Date],\n    [Opportunities Closed by Date]\n)",
+    "FormatString": "0.00%;-0.00%;0.00%",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Opportunities Closed by Date",
+      "Won Opportunities by Close Date"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Won Deal Value",
+    "Expression": "\nCALCULATE(\n    SUM(fact_opportunities[amount_inr]),\n    KEEPFILTERS(dim_stage[is_won] = 1)\n)",
+    "FormatString": "\"₹\"\\ #,0.00;#,0.00\\ -\"₹\";\"₹\"\\ #,0.00",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": []
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Won Deal Value Card",
+    "Expression": "\nCOALESCE(\n    [Won Deal Value],\n    0\n)",
+    "FormatString": "\"₹\"\\ #,0.00;#,0.00\\ -\"₹\";\"₹\"\\ #,0.00",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Won Deal Value"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Won Deal Value by Close Date",
+    "Expression": "\nCOALESCE(\n    CALCULATE(\n        [Won Deal Value],\n        USERELATIONSHIP(\n            fact_opportunities[closed_date_key],\n            dim_date[date_key]\n        )\n    ),\n    0\n)",
+    "FormatString": "\"₹\"\\ #,0;#,0\\ -\"₹\";\"₹\"\\ #,0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Won Deal Value"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Won Opportunities",
+    "Expression": "\nCALCULATE(\n    [Total Opportunities],\n    dim_stage[is_won] = 1\n)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Total Opportunities"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Won Opportunities Card",
+    "Expression": "\nCOALESCE(\n    [Won Opportunities],\n    0\n)",
+    "FormatString": "0",
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Won Opportunities"
+    ]
+  },
+  {
+    "TableName": "_Measures",
+    "Name": "Won Opportunities by Close Date",
+    "Expression": "\nCOALESCE(\n    CALCULATE(\n        [Won Opportunities],\n        USERELATIONSHIP(\n            fact_opportunities[closed_date_key],\n            dim_date[date_key]\n        )\n    ),\n    0\n)",
+    "FormatString": null,
+    "DisplayFolder": null,
+    "IsHidden": 0,
+    "State": 1,
+    "ErrorMessage": null,
+    "DirectMeasureReferences": [
+      "Won Opportunities"
+    ]
+  }
+]

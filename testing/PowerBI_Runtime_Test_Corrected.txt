@@ -1,0 +1,443 @@
+// Salesforce Sales Pipeline Analytics | native working PBIX | 2026 synthetic data
+// Power BI Desktop > DAX query view > New query. Replace the editor contents and Run.
+// Run against the saved data before changing sources. No measure overrides or writes.
+// Output shows the summary first and only failed checks below. Rates use fractions.
+// Six-decimal formatted equality except for three currency averages (absolute tolerance 0.0001). Blanks are distinct from zero.
+// A query error means no test result. Capture its full message and line number.
+// Slicer interactions, bookmarks, file opening, save/reopen and refresh require separate UI checks.
+EVALUATE
+VAR __case1 = ROW(
+        "@v65", [Raw Records],
+        "@v23", [Clean Records],
+        "@v39", [Duplicate Records Removed],
+        "@v37", [Duplicate Financial Impact],
+        "@v78", [Total Data Quality Issues],
+        "@v60", [Overall Audit Status],
+        "@v22", [Clean Deal Value],
+        "@v63", [Raw Deal Value],
+        "@v24", [Clean Unique Opportunities],
+        "@v66", [Raw Unique Opportunities],
+        "@v64", [Raw Duplicate Records],
+        "@v35", [Data Retention Rate],
+        "@v38", [Duplicate Record Rate],
+        "@v69", [Referential Integrity Status],
+        "@v10", [Audit Status Color],
+        "@v21", [Category A Accounts],
+        "@v26", [Closed Deals Missing Closing Date],
+        "@v42", [Invalid Date Sequence],
+        "@v50", [Missing Mandatory Fields],
+        "@v54", [Negative Deal Values],
+        "@v55", [Open Deals With Closing Date],
+        "@v70", [Remaining Duplicate Records],
+        "@v80", [Total Foreign Key Violations],
+        "@v84", [Unmatched Account Keys],
+        "@v85", [Unmatched Closed Date Keys],
+        "@v86", [Unmatched Created Date Keys],
+        "@v87", [Unmatched Source Keys],
+        "@v88", [Unmatched Stage Keys]
+    )
+VAR __checks1 = UNION(
+        SELECTCOLUMNS(__case1, "Scenario", "01 Audit", "Metric", "Raw Records", "Expected", "121.000000", "Actual", IF(ISBLANK([@v65]), "(blank)", FORMAT([@v65], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case1, "Scenario", "01 Audit", "Metric", "Clean Records", "Expected", "120.000000", "Actual", IF(ISBLANK([@v23]), "(blank)", FORMAT([@v23], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case1, "Scenario", "01 Audit", "Metric", "Duplicate Records Removed", "Expected", "1.000000", "Actual", IF(ISBLANK([@v39]), "(blank)", FORMAT([@v39], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case1, "Scenario", "01 Audit", "Metric", "Duplicate Financial Impact", "Expected", "78000.000000", "Actual", IF(ISBLANK([@v37]), "(blank)", FORMAT([@v37], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case1, "Scenario", "01 Audit", "Metric", "Total Data Quality Issues", "Expected", "0.000000", "Actual", IF(ISBLANK([@v78]), "(blank)", FORMAT([@v78], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case1, "Scenario", "01 Audit", "Metric", "Overall Audit Status", "Expected", "PASS", "Actual", IF(ISBLANK([@v60]), "(blank)", [@v60])),
+        SELECTCOLUMNS(__case1, "Scenario", "01 Audit", "Metric", "Clean Deal Value", "Expected", "13116000.000000", "Actual", IF(ISBLANK([@v22]), "(blank)", FORMAT([@v22], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case1, "Scenario", "01 Audit", "Metric", "Raw Deal Value", "Expected", "13194000.000000", "Actual", IF(ISBLANK([@v63]), "(blank)", FORMAT([@v63], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case1, "Scenario", "01 Audit", "Metric", "Clean Unique Opportunities", "Expected", "120.000000", "Actual", IF(ISBLANK([@v24]), "(blank)", FORMAT([@v24], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case1, "Scenario", "01 Audit", "Metric", "Raw Unique Opportunities", "Expected", "120.000000", "Actual", IF(ISBLANK([@v66]), "(blank)", FORMAT([@v66], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case1, "Scenario", "01 Audit", "Metric", "Raw Duplicate Records", "Expected", "1.000000", "Actual", IF(ISBLANK([@v64]), "(blank)", FORMAT([@v64], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case1, "Scenario", "01 Audit", "Metric", "Data Retention Rate", "Expected", "0.991736", "Actual", IF(ISBLANK([@v35]), "(blank)", FORMAT([@v35], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case1, "Scenario", "01 Audit", "Metric", "Duplicate Record Rate", "Expected", "0.008264", "Actual", IF(ISBLANK([@v38]), "(blank)", FORMAT([@v38], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case1, "Scenario", "01 Audit", "Metric", "Referential Integrity Status", "Expected", "PASS", "Actual", IF(ISBLANK([@v69]), "(blank)", [@v69])),
+        SELECTCOLUMNS(__case1, "Scenario", "01 Audit", "Metric", "Audit Status Color", "Expected", "#15803D", "Actual", IF(ISBLANK([@v10]), "(blank)", [@v10])),
+        SELECTCOLUMNS(__case1, "Scenario", "01 Audit", "Metric", "Category A Accounts", "Expected", "12.000000", "Actual", IF(ISBLANK([@v21]), "(blank)", FORMAT([@v21], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case1, "Scenario", "01 Audit", "Metric", "Closed Deals Missing Closing Date", "Expected", "0.000000", "Actual", IF(ISBLANK([@v26]), "(blank)", FORMAT([@v26], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case1, "Scenario", "01 Audit", "Metric", "Invalid Date Sequence", "Expected", "0.000000", "Actual", IF(ISBLANK([@v42]), "(blank)", FORMAT([@v42], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case1, "Scenario", "01 Audit", "Metric", "Missing Mandatory Fields", "Expected", "0.000000", "Actual", IF(ISBLANK([@v50]), "(blank)", FORMAT([@v50], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case1, "Scenario", "01 Audit", "Metric", "Negative Deal Values", "Expected", "0.000000", "Actual", IF(ISBLANK([@v54]), "(blank)", FORMAT([@v54], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case1, "Scenario", "01 Audit", "Metric", "Open Deals With Closing Date", "Expected", "0.000000", "Actual", IF(ISBLANK([@v55]), "(blank)", FORMAT([@v55], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case1, "Scenario", "01 Audit", "Metric", "Remaining Duplicate Records", "Expected", "0.000000", "Actual", IF(ISBLANK([@v70]), "(blank)", FORMAT([@v70], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case1, "Scenario", "01 Audit", "Metric", "Total Foreign Key Violations", "Expected", "0.000000", "Actual", IF(ISBLANK([@v80]), "(blank)", FORMAT([@v80], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case1, "Scenario", "01 Audit", "Metric", "Unmatched Account Keys", "Expected", "0.000000", "Actual", IF(ISBLANK([@v84]), "(blank)", FORMAT([@v84], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case1, "Scenario", "01 Audit", "Metric", "Unmatched Closed Date Keys", "Expected", "0.000000", "Actual", IF(ISBLANK([@v85]), "(blank)", FORMAT([@v85], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case1, "Scenario", "01 Audit", "Metric", "Unmatched Created Date Keys", "Expected", "0.000000", "Actual", IF(ISBLANK([@v86]), "(blank)", FORMAT([@v86], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case1, "Scenario", "01 Audit", "Metric", "Unmatched Source Keys", "Expected", "0.000000", "Actual", IF(ISBLANK([@v87]), "(blank)", FORMAT([@v87], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case1, "Scenario", "01 Audit", "Metric", "Unmatched Stage Keys", "Expected", "0.000000", "Actual", IF(ISBLANK([@v88]), "(blank)", FORMAT([@v88], "0.000000", "en-US")))
+    )
+VAR __case2 = CALCULATETABLE(
+    ROW(
+        "@v81", [Total Opportunities],
+        "@v65", [Raw Records],
+        "@v23", [Clean Records],
+        "@v39", [Duplicate Records Removed],
+        "@v37", [Duplicate Financial Impact],
+        "@v78", [Total Data Quality Issues],
+        "@v60", [Overall Audit Status]
+    ),
+        TREATAS({"Web"}, dim_source[source_name])
+    )
+VAR __checks2 = UNION(
+        SELECTCOLUMNS(__case2, "Scenario", "01 Web + global audit", "Metric", "Total Opportunities", "Expected", "34.000000", "Actual", IF(ISBLANK([@v81]), "(blank)", FORMAT([@v81], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case2, "Scenario", "01 Web + global audit", "Metric", "Raw Records", "Expected", "121.000000", "Actual", IF(ISBLANK([@v65]), "(blank)", FORMAT([@v65], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case2, "Scenario", "01 Web + global audit", "Metric", "Clean Records", "Expected", "120.000000", "Actual", IF(ISBLANK([@v23]), "(blank)", FORMAT([@v23], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case2, "Scenario", "01 Web + global audit", "Metric", "Duplicate Records Removed", "Expected", "1.000000", "Actual", IF(ISBLANK([@v39]), "(blank)", FORMAT([@v39], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case2, "Scenario", "01 Web + global audit", "Metric", "Duplicate Financial Impact", "Expected", "78000.000000", "Actual", IF(ISBLANK([@v37]), "(blank)", FORMAT([@v37], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case2, "Scenario", "01 Web + global audit", "Metric", "Total Data Quality Issues", "Expected", "0.000000", "Actual", IF(ISBLANK([@v78]), "(blank)", FORMAT([@v78], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case2, "Scenario", "01 Web + global audit", "Metric", "Overall Audit Status", "Expected", "PASS", "Actual", IF(ISBLANK([@v60]), "(blank)", [@v60]))
+    )
+VAR __case3 = ROW(
+        "@v40", [Excess Duplicate Records],
+        "@v36", [Duplicate Excess Value]
+    )
+VAR __checks3 = UNION(
+        SELECTCOLUMNS(__case3, "Scenario", "02 Duplicate total", "Metric", "Excess Duplicate Records", "Expected", "1.000000", "Actual", IF(ISBLANK([@v40]), "(blank)", FORMAT([@v40], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case3, "Scenario", "02 Duplicate total", "Metric", "Duplicate Excess Value", "Expected", "78000.000000", "Actual", IF(ISBLANK([@v36]), "(blank)", FORMAT([@v36], "0.000000", "en-US")))
+    )
+VAR __case4 = CALCULATETABLE(
+    ROW(
+        "@v67", [Record Occurrences],
+        "@v68", [Recorded Deal Value],
+        "@v40", [Excess Duplicate Records],
+        "@v36", [Duplicate Excess Value]
+    ),
+        TREATAS({"OPP-002"}, opportunities_raw[opportunity_id])
+    )
+VAR __checks4 = UNION(
+        SELECTCOLUMNS(__case4, "Scenario", "02 OPP-002", "Metric", "Record Occurrences", "Expected", "2.000000", "Actual", IF(ISBLANK([@v67]), "(blank)", FORMAT([@v67], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case4, "Scenario", "02 OPP-002", "Metric", "Recorded Deal Value", "Expected", "156000.000000", "Actual", IF(ISBLANK([@v68]), "(blank)", FORMAT([@v68], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case4, "Scenario", "02 OPP-002", "Metric", "Excess Duplicate Records", "Expected", "1.000000", "Actual", IF(ISBLANK([@v40]), "(blank)", FORMAT([@v40], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case4, "Scenario", "02 OPP-002", "Metric", "Duplicate Excess Value", "Expected", "78000.000000", "Actual", IF(ISBLANK([@v36]), "(blank)", FORMAT([@v36], "0.000000", "en-US")))
+    )
+VAR __case5 = CALCULATETABLE(
+    ROW(
+        "@v36", [Duplicate Excess Value]
+    ),
+        TREATAS({"OPP-001"}, opportunities_raw[opportunity_id])
+    )
+VAR __checks5 = SELECTCOLUMNS(__case5, "Scenario", "02 OPP-001", "Metric", "Duplicate Excess Value", "Expected", "0.000000", "Actual", IF(ISBLANK([@v36]), "(blank)", FORMAT([@v36], "0.000000", "en-US")))
+VAR __case6 = CALCULATETABLE(
+    ROW(
+        "@v36", [Duplicate Excess Value]
+    ),
+        TREATAS({"Web"}, opportunities_raw[source])
+    )
+VAR __checks6 = SELECTCOLUMNS(__case6, "Scenario", "02 Raw Web", "Metric", "Duplicate Excess Value", "Expected", "0.000000", "Actual", IF(ISBLANK([@v36]), "(blank)", FORMAT([@v36], "0.000000", "en-US")))
+VAR __case7 = SUMMARIZECOLUMNS(
+        dim_reconciliation[Reconciliation Stage],
+        "@keepRow", 1,
+        "@v41", [Financial Reconciliation Value]
+    )
+VAR __checks7 = SELECTCOLUMNS(__case7, "Scenario", "02 Reconciliation / " & dim_reconciliation[Reconciliation Stage], "Metric", "Financial Reconciliation Value", "Expected", SWITCH(dim_reconciliation[Reconciliation Stage], "Raw Deal Value", "13194000.000000", "Duplicate Adjustment", "-78000.000000", "Clean Deal Value", "(blank)", "(unexpected key)"), "Actual", IF(ISBLANK([@v41]), "(blank)", FORMAT([@v41], "0.000000", "en-US")))
+VAR __case8 = SUMMARIZECOLUMNS(
+        dim_abc[ABC Category],
+        "@keepRow", 1,
+        "@v1", [ABC Account Count],
+        "@v3", [ABC Won Deal Value],
+        "@v4", [ABC Won Value Contribution %],
+        "@v21", [Category A Accounts]
+    )
+VAR __checks8 = UNION(
+        SELECTCOLUMNS(__case8, "Scenario", "03 All / " & dim_abc[ABC Category], "Metric", "ABC Account Count", "Expected", SWITCH(dim_abc[ABC Category], "A", "12.000000", "B", "5.000000", "C", "10.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v1]), "(blank)", FORMAT([@v1], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case8, "Scenario", "03 All / " & dim_abc[ABC Category], "Metric", "ABC Won Deal Value", "Expected", SWITCH(dim_abc[ABC Category], "A", "3098000.000000", "B", "494000.000000", "C", "163000.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v3]), "(blank)", FORMAT([@v3], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case8, "Scenario", "03 All / " & dim_abc[ABC Category], "Metric", "ABC Won Value Contribution %", "Expected", SWITCH(dim_abc[ABC Category], "A", "0.825033", "B", "0.131558", "C", "0.043409", "(unexpected key)"), "Actual", IF(ISBLANK([@v4]), "(blank)", FORMAT([@v4], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case8, "Scenario", "03 All / " & dim_abc[ABC Category], "Metric", "Category A Accounts", "Expected", SWITCH(dim_abc[ABC Category], "A", "12.000000", "B", "12.000000", "C", "12.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v21]), "(blank)", FORMAT([@v21], "0.000000", "en-US")))
+    )
+VAR __case9 = SUMMARIZECOLUMNS(
+        dim_abc[ABC Category],
+        TREATAS({"ACC-03"}, dim_account[account_id]),
+        "@keepRow", 1,
+        "@v1", [ABC Account Count],
+        "@v3", [ABC Won Deal Value],
+        "@v4", [ABC Won Value Contribution %],
+        "@v21", [Category A Accounts]
+    )
+VAR __checks9 = UNION(
+        SELECTCOLUMNS(__case9, "Scenario", "04 ACC-03 / " & dim_abc[ABC Category], "Metric", "ABC Account Count", "Expected", SWITCH(dim_abc[ABC Category], "A", "1.000000", "B", "0.000000", "C", "0.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v1]), "(blank)", FORMAT([@v1], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case9, "Scenario", "04 ACC-03 / " & dim_abc[ABC Category], "Metric", "ABC Won Deal Value", "Expected", SWITCH(dim_abc[ABC Category], "A", "445000.000000", "B", "0.000000", "C", "0.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v3]), "(blank)", FORMAT([@v3], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case9, "Scenario", "04 ACC-03 / " & dim_abc[ABC Category], "Metric", "ABC Won Value Contribution %", "Expected", SWITCH(dim_abc[ABC Category], "A", "1.000000", "B", "0.000000", "C", "0.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v4]), "(blank)", FORMAT([@v4], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case9, "Scenario", "04 ACC-03 / " & dim_abc[ABC Category], "Metric", "Category A Accounts", "Expected", SWITCH(dim_abc[ABC Category], "A", "1.000000", "B", "1.000000", "C", "1.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v21]), "(blank)", FORMAT([@v21], "0.000000", "en-US")))
+    )
+VAR __case10 = SUMMARIZECOLUMNS(
+        dim_abc[ABC Category],
+        TREATAS({"Web"}, dim_source[source_name]),
+        "@keepRow", 1,
+        "@v1", [ABC Account Count],
+        "@v3", [ABC Won Deal Value],
+        "@v4", [ABC Won Value Contribution %],
+        "@v21", [Category A Accounts]
+    )
+VAR __checks10 = UNION(
+        SELECTCOLUMNS(__case10, "Scenario", "05 Web / " & dim_abc[ABC Category], "Metric", "ABC Account Count", "Expected", SWITCH(dim_abc[ABC Category], "A", "4.000000", "B", "3.000000", "C", "20.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v1]), "(blank)", FORMAT([@v1], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case10, "Scenario", "05 Web / " & dim_abc[ABC Category], "Metric", "ABC Won Deal Value", "Expected", SWITCH(dim_abc[ABC Category], "A", "708000.000000", "B", "151000.000000", "C", "21000.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v3]), "(blank)", FORMAT([@v3], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case10, "Scenario", "05 Web / " & dim_abc[ABC Category], "Metric", "ABC Won Value Contribution %", "Expected", SWITCH(dim_abc[ABC Category], "A", "0.804545", "B", "0.171591", "C", "0.023864", "(unexpected key)"), "Actual", IF(ISBLANK([@v4]), "(blank)", FORMAT([@v4], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case10, "Scenario", "05 Web / " & dim_abc[ABC Category], "Metric", "Category A Accounts", "Expected", SWITCH(dim_abc[ABC Category], "A", "4.000000", "B", "4.000000", "C", "4.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v21]), "(blank)", FORMAT([@v21], "0.000000", "en-US")))
+    )
+VAR __case11 = SUMMARIZECOLUMNS(
+        dim_abc[ABC Category],
+        TREATAS({"Web"}, dim_source[source_name]),
+        TREATAS({"ACC-03"}, dim_account[account_id]),
+        "@keepRow", 1,
+        "@v1", [ABC Account Count],
+        "@v3", [ABC Won Deal Value],
+        "@v4", [ABC Won Value Contribution %],
+        "@v21", [Category A Accounts]
+    )
+VAR __checks11 = UNION(
+        SELECTCOLUMNS(__case11, "Scenario", "06 Web + ACC-03 / " & dim_abc[ABC Category], "Metric", "ABC Account Count", "Expected", SWITCH(dim_abc[ABC Category], "A", "1.000000", "B", "0.000000", "C", "0.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v1]), "(blank)", FORMAT([@v1], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case11, "Scenario", "06 Web + ACC-03 / " & dim_abc[ABC Category], "Metric", "ABC Won Deal Value", "Expected", SWITCH(dim_abc[ABC Category], "A", "256000.000000", "B", "0.000000", "C", "0.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v3]), "(blank)", FORMAT([@v3], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case11, "Scenario", "06 Web + ACC-03 / " & dim_abc[ABC Category], "Metric", "ABC Won Value Contribution %", "Expected", SWITCH(dim_abc[ABC Category], "A", "1.000000", "B", "0.000000", "C", "0.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v4]), "(blank)", FORMAT([@v4], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case11, "Scenario", "06 Web + ACC-03 / " & dim_abc[ABC Category], "Metric", "Category A Accounts", "Expected", SWITCH(dim_abc[ABC Category], "A", "1.000000", "B", "1.000000", "C", "1.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v21]), "(blank)", FORMAT([@v21], "0.000000", "en-US")))
+    )
+VAR __case12 = SUMMARIZECOLUMNS(
+        dim_abc[ABC Category],
+        TREATAS({"ACC-02"}, dim_account[account_id]),
+        "@keepRow", 1,
+        "@v1", [ABC Account Count],
+        "@v3", [ABC Won Deal Value],
+        "@v4", [ABC Won Value Contribution %],
+        "@v21", [Category A Accounts]
+    )
+VAR __checks12 = UNION(
+        SELECTCOLUMNS(__case12, "Scenario", "07 ACC-02 / " & dim_abc[ABC Category], "Metric", "ABC Account Count", "Expected", SWITCH(dim_abc[ABC Category], "A", "0.000000", "B", "0.000000", "C", "1.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v1]), "(blank)", FORMAT([@v1], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case12, "Scenario", "07 ACC-02 / " & dim_abc[ABC Category], "Metric", "ABC Won Deal Value", "Expected", SWITCH(dim_abc[ABC Category], "A", "0.000000", "B", "0.000000", "C", "0.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v3]), "(blank)", FORMAT([@v3], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case12, "Scenario", "07 ACC-02 / " & dim_abc[ABC Category], "Metric", "ABC Won Value Contribution %", "Expected", SWITCH(dim_abc[ABC Category], "A", "(blank)", "B", "(blank)", "C", "(blank)", "(unexpected key)"), "Actual", IF(ISBLANK([@v4]), "(blank)", FORMAT([@v4], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case12, "Scenario", "07 ACC-02 / " & dim_abc[ABC Category], "Metric", "Category A Accounts", "Expected", SWITCH(dim_abc[ABC Category], "A", "0.000000", "B", "0.000000", "C", "0.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v21]), "(blank)", FORMAT([@v21], "0.000000", "en-US")))
+    )
+VAR __case13 = SUMMARIZECOLUMNS(
+        dim_abc[ABC Category],
+        TREATAS({"ACC-02", "ACC-03"}, dim_account[account_id]),
+        "@keepRow", 1,
+        "@v1", [ABC Account Count],
+        "@v3", [ABC Won Deal Value],
+        "@v4", [ABC Won Value Contribution %],
+        "@v21", [Category A Accounts]
+    )
+VAR __checks13 = UNION(
+        SELECTCOLUMNS(__case13, "Scenario", "08 ACC-02 + 03 / " & dim_abc[ABC Category], "Metric", "ABC Account Count", "Expected", SWITCH(dim_abc[ABC Category], "A", "1.000000", "B", "0.000000", "C", "1.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v1]), "(blank)", FORMAT([@v1], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case13, "Scenario", "08 ACC-02 + 03 / " & dim_abc[ABC Category], "Metric", "ABC Won Deal Value", "Expected", SWITCH(dim_abc[ABC Category], "A", "445000.000000", "B", "0.000000", "C", "0.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v3]), "(blank)", FORMAT([@v3], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case13, "Scenario", "08 ACC-02 + 03 / " & dim_abc[ABC Category], "Metric", "ABC Won Value Contribution %", "Expected", SWITCH(dim_abc[ABC Category], "A", "1.000000", "B", "0.000000", "C", "0.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v4]), "(blank)", FORMAT([@v4], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case13, "Scenario", "08 ACC-02 + 03 / " & dim_abc[ABC Category], "Metric", "Category A Accounts", "Expected", SWITCH(dim_abc[ABC Category], "A", "1.000000", "B", "1.000000", "C", "1.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v21]), "(blank)", FORMAT([@v21], "0.000000", "en-US")))
+    )
+VAR __case14 = SUMMARIZECOLUMNS(
+        dim_account[account_id],
+        "@keepRow", 1,
+        "@v2", [ABC Category Background Color],
+        "@v5", [Account ABC Category],
+        "@v6", [Account ABC Category Logic],
+        "@v7", [Account Performance Rank],
+        "@v8", [Account Sequential Rank],
+        "@v9", [Account Won Value Contribution %],
+        "@v29", [Cumulative Account %],
+        "@v30", [Cumulative Account Won Value],
+        "@v31", [Cumulative Account Won Value %]
+    )
+VAR __checks14 = UNION(
+        SELECTCOLUMNS(__case14, "Scenario", "09 Account / " & dim_account[account_id], "Metric", "ABC Category Background Color", "Expected", SWITCH(dim_account[account_id], "ACC-03", "#DCFCE7", "ACC-04", "#DCFCE7", "ACC-10", "#DCFCE7", "ACC-14", "#DCFCE7", "ACC-20", "#DCFCE7", "ACC-27", "#DCFCE7", "ACC-21", "#DCFCE7", "ACC-08", "#DCFCE7", "ACC-17", "#DCFCE7", "ACC-25", "#DCFCE7", "ACC-07", "#DCFCE7", "ACC-11", "#DCFCE7", "ACC-01", "#FEF3C7", "ACC-18", "#FEF3C7", "ACC-26", "#FEF3C7", "ACC-15", "#FEF3C7", "ACC-16", "#FEF3C7", "ACC-24", "#E2E8F0", "ACC-06", "#E2E8F0", "ACC-23", "#E2E8F0", "ACC-02", "#E2E8F0", "ACC-05", "#E2E8F0", "ACC-09", "#E2E8F0", "ACC-12", "#E2E8F0", "ACC-13", "#E2E8F0", "ACC-19", "#E2E8F0", "ACC-22", "#E2E8F0", "(unexpected key)"), "Actual", IF(ISBLANK([@v2]), "(blank)", [@v2])),
+        SELECTCOLUMNS(__case14, "Scenario", "09 Account / " & dim_account[account_id], "Metric", "Account ABC Category", "Expected", SWITCH(dim_account[account_id], "ACC-03", "A", "ACC-04", "A", "ACC-10", "A", "ACC-14", "A", "ACC-20", "A", "ACC-27", "A", "ACC-21", "A", "ACC-08", "A", "ACC-17", "A", "ACC-25", "A", "ACC-07", "A", "ACC-11", "A", "ACC-01", "B", "ACC-18", "B", "ACC-26", "B", "ACC-15", "B", "ACC-16", "B", "ACC-24", "C", "ACC-06", "C", "ACC-23", "C", "ACC-02", "C", "ACC-05", "C", "ACC-09", "C", "ACC-12", "C", "ACC-13", "C", "ACC-19", "C", "ACC-22", "C", "(unexpected key)"), "Actual", IF(ISBLANK([@v5]), "(blank)", [@v5])),
+        SELECTCOLUMNS(__case14, "Scenario", "09 Account / " & dim_account[account_id], "Metric", "Account ABC Category Logic", "Expected", SWITCH(dim_account[account_id], "ACC-03", "A", "ACC-04", "A", "ACC-10", "A", "ACC-14", "A", "ACC-20", "A", "ACC-27", "A", "ACC-21", "A", "ACC-08", "A", "ACC-17", "A", "ACC-25", "A", "ACC-07", "A", "ACC-11", "A", "ACC-01", "B", "ACC-18", "B", "ACC-26", "B", "ACC-15", "B", "ACC-16", "B", "ACC-24", "C", "ACC-06", "C", "ACC-23", "C", "ACC-02", "C", "ACC-05", "C", "ACC-09", "C", "ACC-12", "C", "ACC-13", "C", "ACC-19", "C", "ACC-22", "C", "(unexpected key)"), "Actual", IF(ISBLANK([@v6]), "(blank)", [@v6])),
+        SELECTCOLUMNS(__case14, "Scenario", "09 Account / " & dim_account[account_id], "Metric", "Account Performance Rank", "Expected", SWITCH(dim_account[account_id], "ACC-03", "1.000000", "ACC-04", "2.000000", "ACC-10", "3.000000", "ACC-14", "4.000000", "ACC-20", "5.000000", "ACC-27", "6.000000", "ACC-21", "7.000000", "ACC-08", "8.000000", "ACC-17", "9.000000", "ACC-25", "10.000000", "ACC-07", "11.000000", "ACC-11", "12.000000", "ACC-01", "13.000000", "ACC-18", "14.000000", "ACC-26", "15.000000", "ACC-15", "16.000000", "ACC-16", "17.000000", "ACC-24", "17.000000", "ACC-06", "18.000000", "ACC-23", "19.000000", "ACC-02", "20.000000", "ACC-05", "20.000000", "ACC-09", "20.000000", "ACC-12", "20.000000", "ACC-13", "20.000000", "ACC-19", "20.000000", "ACC-22", "20.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v7]), "(blank)", FORMAT([@v7], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case14, "Scenario", "09 Account / " & dim_account[account_id], "Metric", "Account Sequential Rank", "Expected", SWITCH(dim_account[account_id], "ACC-03", "1.000000", "ACC-04", "2.000000", "ACC-10", "3.000000", "ACC-14", "4.000000", "ACC-20", "5.000000", "ACC-27", "6.000000", "ACC-21", "7.000000", "ACC-08", "8.000000", "ACC-17", "9.000000", "ACC-25", "10.000000", "ACC-07", "11.000000", "ACC-11", "12.000000", "ACC-01", "13.000000", "ACC-18", "14.000000", "ACC-26", "15.000000", "ACC-15", "16.000000", "ACC-16", "17.000000", "ACC-24", "18.000000", "ACC-06", "19.000000", "ACC-23", "20.000000", "ACC-02", "21.000000", "ACC-05", "22.000000", "ACC-09", "23.000000", "ACC-12", "24.000000", "ACC-13", "25.000000", "ACC-19", "26.000000", "ACC-22", "27.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v8]), "(blank)", FORMAT([@v8], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case14, "Scenario", "09 Account / " & dim_account[account_id], "Metric", "Account Won Value Contribution %", "Expected", SWITCH(dim_account[account_id], "ACC-03", "0.118509", "ACC-04", "0.114780", "ACC-10", "0.094541", "ACC-14", "0.079627", "ACC-20", "0.060186", "ACC-27", "0.058855", "ACC-21", "0.058056", "ACC-08", "0.056458", "ACC-17", "0.051931", "ACC-25", "0.048469", "ACC-07", "0.042876", "ACC-11", "0.040746", "ACC-01", "0.036751", "ACC-18", "0.032756", "ACC-26", "0.023169", "ACC-15", "0.020772", "ACC-16", "0.018109", "ACC-24", "0.018109", "ACC-06", "0.015180", "ACC-23", "0.010120", "ACC-02", "(blank)", "ACC-05", "(blank)", "ACC-09", "(blank)", "ACC-12", "(blank)", "ACC-13", "(blank)", "ACC-19", "(blank)", "ACC-22", "(blank)", "(unexpected key)"), "Actual", IF(ISBLANK([@v9]), "(blank)", FORMAT([@v9], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case14, "Scenario", "09 Account / " & dim_account[account_id], "Metric", "Cumulative Account %", "Expected", SWITCH(dim_account[account_id], "ACC-03", "0.037037", "ACC-04", "0.074074", "ACC-10", "0.111111", "ACC-14", "0.148148", "ACC-20", "0.185185", "ACC-27", "0.222222", "ACC-21", "0.259259", "ACC-08", "0.296296", "ACC-17", "0.333333", "ACC-25", "0.370370", "ACC-07", "0.407407", "ACC-11", "0.444444", "ACC-01", "0.481481", "ACC-18", "0.518519", "ACC-26", "0.555556", "ACC-15", "0.592593", "ACC-16", "0.629630", "ACC-24", "0.666667", "ACC-06", "0.703704", "ACC-23", "0.740741", "ACC-02", "0.777778", "ACC-05", "0.814815", "ACC-09", "0.851852", "ACC-12", "0.888889", "ACC-13", "0.925926", "ACC-19", "0.962963", "ACC-22", "1.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v29]), "(blank)", FORMAT([@v29], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case14, "Scenario", "09 Account / " & dim_account[account_id], "Metric", "Cumulative Account Won Value", "Expected", SWITCH(dim_account[account_id], "ACC-03", "445000.000000", "ACC-04", "876000.000000", "ACC-10", "1231000.000000", "ACC-14", "1530000.000000", "ACC-20", "1756000.000000", "ACC-27", "1977000.000000", "ACC-21", "2195000.000000", "ACC-08", "2407000.000000", "ACC-17", "2602000.000000", "ACC-25", "2784000.000000", "ACC-07", "2945000.000000", "ACC-11", "3098000.000000", "ACC-01", "3236000.000000", "ACC-18", "3359000.000000", "ACC-26", "3446000.000000", "ACC-15", "3524000.000000", "ACC-16", "3592000.000000", "ACC-24", "3660000.000000", "ACC-06", "3717000.000000", "ACC-23", "3755000.000000", "ACC-02", "3755000.000000", "ACC-05", "3755000.000000", "ACC-09", "3755000.000000", "ACC-12", "3755000.000000", "ACC-13", "3755000.000000", "ACC-19", "3755000.000000", "ACC-22", "3755000.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v30]), "(blank)", FORMAT([@v30], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case14, "Scenario", "09 Account / " & dim_account[account_id], "Metric", "Cumulative Account Won Value %", "Expected", SWITCH(dim_account[account_id], "ACC-03", "0.118509", "ACC-04", "0.233289", "ACC-10", "0.327830", "ACC-14", "0.407457", "ACC-20", "0.467643", "ACC-27", "0.526498", "ACC-21", "0.584554", "ACC-08", "0.641012", "ACC-17", "0.692943", "ACC-25", "0.741411", "ACC-07", "0.784288", "ACC-11", "0.825033", "ACC-01", "0.861784", "ACC-18", "0.894541", "ACC-26", "0.917710", "ACC-15", "0.938482", "ACC-16", "0.956591", "ACC-24", "0.974700", "ACC-06", "0.989880", "ACC-23", "1.000000", "ACC-02", "1.000000", "ACC-05", "1.000000", "ACC-09", "1.000000", "ACC-12", "1.000000", "ACC-13", "1.000000", "ACC-19", "1.000000", "ACC-22", "1.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v31]), "(blank)", FORMAT([@v31], "0.000000", "en-US")))
+    )
+VAR __case15 = ROW(
+        "@v81", [Total Opportunities],
+        "@v83", [Unique Opportunities],
+        "@v77", [Total Accounts],
+        "@v82", [Total Sources],
+        "@v79", [Total Deal Value],
+        "@v25", [Closed Deal Value],
+        "@v27", [Closed Opportunities],
+        "@v28", [Closed Opportunities Card],
+        "@v56", [Open Opportunities],
+        "@v57", [Open Pipeline Value],
+        "@v43", [Lost Deal Value],
+        "@v45", [Lost Opportunities],
+        "@v46", [Lost Opportunities Card],
+        "@v92", [Won Deal Value],
+        "@v93", [Won Deal Value Card],
+        "@v95", [Won Opportunities],
+        "@v96", [Won Opportunities Card],
+        "@v89", [Value Based Win Rate %],
+        "@v90", [Win Rate %],
+        "@v11", [Average Deal Value],
+        "@v12", [Average Lost Deal Value],
+        "@v13", [Average Lost Sales Cycle Days],
+        "@v14", [Average Open Deal Value],
+        "@v15", [Average Sales Cycle Days],
+        "@v17", [Average Won Deal Value],
+        "@v19", [Average Won Sales Cycle Days],
+        "@v48", [Maximum Sales Cycle Days],
+        "@v49", [Minimum Sales Cycle Days],
+        "@v20", [Best Performing Source],
+        "@v61", [Pareto Threshold %],
+        "@v75", [Top 10 Account Contribution %],
+        "@v76", [Top Performing Account]
+    )
+VAR __checks15 = UNION(
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Total Opportunities", "Expected", "120.000000", "Actual", IF(ISBLANK([@v81]), "(blank)", FORMAT([@v81], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Unique Opportunities", "Expected", "120.000000", "Actual", IF(ISBLANK([@v83]), "(blank)", FORMAT([@v83], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Total Accounts", "Expected", "27.000000", "Actual", IF(ISBLANK([@v77]), "(blank)", FORMAT([@v77], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Total Sources", "Expected", "4.000000", "Actual", IF(ISBLANK([@v82]), "(blank)", FORMAT([@v82], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Total Deal Value", "Expected", "13116000.000000", "Actual", IF(ISBLANK([@v79]), "(blank)", FORMAT([@v79], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Closed Deal Value", "Expected", "7389000.000000", "Actual", IF(ISBLANK([@v25]), "(blank)", FORMAT([@v25], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Closed Opportunities", "Expected", "68.000000", "Actual", IF(ISBLANK([@v27]), "(blank)", FORMAT([@v27], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Closed Opportunities Card", "Expected", "68.000000", "Actual", IF(ISBLANK([@v28]), "(blank)", FORMAT([@v28], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Open Opportunities", "Expected", "52.000000", "Actual", IF(ISBLANK([@v56]), "(blank)", FORMAT([@v56], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Open Pipeline Value", "Expected", "5727000.000000", "Actual", IF(ISBLANK([@v57]), "(blank)", FORMAT([@v57], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Lost Deal Value", "Expected", "3634000.000000", "Actual", IF(ISBLANK([@v43]), "(blank)", FORMAT([@v43], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Lost Opportunities", "Expected", "32.000000", "Actual", IF(ISBLANK([@v45]), "(blank)", FORMAT([@v45], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Lost Opportunities Card", "Expected", "32.000000", "Actual", IF(ISBLANK([@v46]), "(blank)", FORMAT([@v46], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Won Deal Value", "Expected", "3755000.000000", "Actual", IF(ISBLANK([@v92]), "(blank)", FORMAT([@v92], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Won Deal Value Card", "Expected", "3755000.000000", "Actual", IF(ISBLANK([@v93]), "(blank)", FORMAT([@v93], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Won Opportunities", "Expected", "36.000000", "Actual", IF(ISBLANK([@v95]), "(blank)", FORMAT([@v95], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Won Opportunities Card", "Expected", "36.000000", "Actual", IF(ISBLANK([@v96]), "(blank)", FORMAT([@v96], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Value Based Win Rate %", "Expected", "0.508188", "Actual", IF(ISBLANK([@v89]), "(blank)", FORMAT([@v89], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Win Rate %", "Expected", "0.529412", "Actual", IF(ISBLANK([@v90]), "(blank)", FORMAT([@v90], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Average Deal Value", "Expected", "109300.000000", "Actual", IF(ISBLANK([@v11]), "(blank)", FORMAT([@v11], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Average Lost Deal Value", "Expected", "113562.500000", "Actual", IF(ISBLANK([@v12]), "(blank)", FORMAT([@v12], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Average Lost Sales Cycle Days", "Expected", "12.437500", "Actual", IF(ISBLANK([@v13]), "(blank)", FORMAT([@v13], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Average Open Deal Value", "Expected", "110134.615385", "Actual", IF(ISBLANK([@v14]), "(blank)", FORMAT([@v14], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Average Sales Cycle Days", "Expected", "12.382353", "Actual", IF(ISBLANK([@v15]), "(blank)", FORMAT([@v15], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Average Won Deal Value", "Expected", "104305.555556", "Actual", IF(ISBLANK([@v17]), "(blank)", FORMAT([@v17], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Average Won Sales Cycle Days", "Expected", "12.333333", "Actual", IF(ISBLANK([@v19]), "(blank)", FORMAT([@v19], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Maximum Sales Cycle Days", "Expected", "21.000000", "Actual", IF(ISBLANK([@v48]), "(blank)", FORMAT([@v48], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Minimum Sales Cycle Days", "Expected", "4.000000", "Actual", IF(ISBLANK([@v49]), "(blank)", FORMAT([@v49], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Best Performing Source", "Expected", "Referral", "Actual", IF(ISBLANK([@v20]), "(blank)", [@v20])),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Pareto Threshold %", "Expected", "0.800000", "Actual", IF(ISBLANK([@v61]), "(blank)", FORMAT([@v61], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Top 10 Account Contribution %", "Expected", "0.741411", "Actual", IF(ISBLANK([@v75]), "(blank)", FORMAT([@v75], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case15, "Scenario", "10 Pipeline", "Metric", "Top Performing Account", "Expected", "ACC-03", "Actual", IF(ISBLANK([@v76]), "(blank)", [@v76]))
+    )
+VAR __case16 = SUMMARIZECOLUMNS(
+        dim_source[source_name],
+        "@keepRow", 1,
+        "@v71", [Source Performance Rank],
+        "@v72", [Source Won Value Contribution %],
+        "@v81", [Total Opportunities],
+        "@v95", [Won Opportunities],
+        "@v90", [Win Rate %],
+        "@v92", [Won Deal Value],
+        "@v57", [Open Pipeline Value]
+    )
+VAR __checks16 = UNION(
+        SELECTCOLUMNS(__case16, "Scenario", "11 Source / " & dim_source[source_name], "Metric", "Source Performance Rank", "Expected", SWITCH(dim_source[source_name], "Referral", "1.000000", "Partner", "2.000000", "Web", "3.000000", "Outbound", "4.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v71]), "(blank)", FORMAT([@v71], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case16, "Scenario", "11 Source / " & dim_source[source_name], "Metric", "Source Won Value Contribution %", "Expected", SWITCH(dim_source[source_name], "Referral", "0.366711", "Partner", "0.288948", "Web", "0.234354", "Outbound", "0.109987", "(unexpected key)"), "Actual", IF(ISBLANK([@v72]), "(blank)", FORMAT([@v72], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case16, "Scenario", "11 Source / " & dim_source[source_name], "Metric", "Total Opportunities", "Expected", SWITCH(dim_source[source_name], "Referral", "35.000000", "Partner", "34.000000", "Web", "34.000000", "Outbound", "17.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v81]), "(blank)", FORMAT([@v81], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case16, "Scenario", "11 Source / " & dim_source[source_name], "Metric", "Won Opportunities", "Expected", SWITCH(dim_source[source_name], "Referral", "12.000000", "Partner", "10.000000", "Web", "10.000000", "Outbound", "4.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v95]), "(blank)", FORMAT([@v95], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case16, "Scenario", "11 Source / " & dim_source[source_name], "Metric", "Win Rate %", "Expected", SWITCH(dim_source[source_name], "Referral", "0.631579", "Partner", "0.434783", "Web", "0.625000", "Outbound", "0.400000", "(unexpected key)"), "Actual", IF(ISBLANK([@v90]), "(blank)", FORMAT([@v90], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case16, "Scenario", "11 Source / " & dim_source[source_name], "Metric", "Won Deal Value", "Expected", SWITCH(dim_source[source_name], "Referral", "1377000.000000", "Partner", "1085000.000000", "Web", "880000.000000", "Outbound", "413000.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v92]), "(blank)", FORMAT([@v92], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case16, "Scenario", "11 Source / " & dim_source[source_name], "Metric", "Open Pipeline Value", "Expected", SWITCH(dim_source[source_name], "Referral", "1566000.000000", "Partner", "1202000.000000", "Web", "2042000.000000", "Outbound", "917000.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v57]), "(blank)", FORMAT([@v57], "0.000000", "en-US")))
+    )
+VAR __case17 = SUMMARIZECOLUMNS(
+        dim_stage[stage_name],
+        "@keepRow", 1,
+        "@v73", [Stage Background Color],
+        "@v74", [Stage Deal Value Contribution %],
+        "@v81", [Total Opportunities],
+        "@v57", [Open Pipeline Value]
+    )
+VAR __checks17 = UNION(
+        SELECTCOLUMNS(__case17, "Scenario", "12 Stage / " & dim_stage[stage_name], "Metric", "Stage Background Color", "Expected", SWITCH(dim_stage[stage_name], "Qualification", "#DBEAFE", "Proposal", "#BFDBFE", "Negotiation", "#FEF3C7", "Closed Won", "#DCFCE7", "Closed Lost", "#FEE2E2", "(unexpected key)"), "Actual", IF(ISBLANK([@v73]), "(blank)", [@v73])),
+        SELECTCOLUMNS(__case17, "Scenario", "12 Stage / " & dim_stage[stage_name], "Metric", "Stage Deal Value Contribution %", "Expected", SWITCH(dim_stage[stage_name], "Qualification", "0.082723", "Proposal", "0.152409", "Negotiation", "0.201510", "Closed Won", "0.286292", "Closed Lost", "0.277066", "(unexpected key)"), "Actual", IF(ISBLANK([@v74]), "(blank)", FORMAT([@v74], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case17, "Scenario", "12 Stage / " & dim_stage[stage_name], "Metric", "Total Opportunities", "Expected", SWITCH(dim_stage[stage_name], "Qualification", "12.000000", "Proposal", "16.000000", "Negotiation", "24.000000", "Closed Won", "36.000000", "Closed Lost", "32.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v81]), "(blank)", FORMAT([@v81], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case17, "Scenario", "12 Stage / " & dim_stage[stage_name], "Metric", "Open Pipeline Value", "Expected", SWITCH(dim_stage[stage_name], "Qualification", "1085000.000000", "Proposal", "1999000.000000", "Negotiation", "2643000.000000", "Closed Won", "0.000000", "Closed Lost", "0.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v57]), "(blank)", FORMAT([@v57], "0.000000", "en-US")))
+    )
+VAR __case18 = SUMMARIZECOLUMNS(
+        dim_date[year_month],
+        TREATAS({"2026-09", "2026-10", "2026-11", "2026-12"}, dim_date[year_month]),
+        "@keepRow", 1,
+        "@v59", [Opportunities Created],
+        "@v58", [Opportunities Closed by Date],
+        "@v97", [Won Opportunities by Close Date],
+        "@v47", [Lost Opportunities by Close Date],
+        "@v94", [Won Deal Value by Close Date],
+        "@v44", [Lost Deal Value by Close Date],
+        "@v91", [Win Rate by Close Date %],
+        "@v16", [Average Sales Cycle Days by Close Date],
+        "@v18", [Average Won Deal Value by Close Date],
+        "@v62", [Previous Month Won Deal Value],
+        "@v53", [MoM Won Value Growth %],
+        "@v52", [MoM Growth Matrix %],
+        "@v51", [MoM Growth Color],
+        "@v33", [Cumulative Won Deal Value],
+        "@v34", [Cumulative Won Opportunities],
+        "@v32", [Cumulative Win Rate %]
+    )
+VAR __checks18 = UNION(
+        SELECTCOLUMNS(__case18, "Scenario", "13 Month / " & dim_date[year_month], "Metric", "Opportunities Created", "Expected", SWITCH(dim_date[year_month], "2026-09", "45.000000", "2026-10", "47.000000", "2026-11", "28.000000", "2026-12", "0.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v59]), "(blank)", FORMAT([@v59], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case18, "Scenario", "13 Month / " & dim_date[year_month], "Metric", "Opportunities Closed by Date", "Expected", SWITCH(dim_date[year_month], "2026-09", "15.000000", "2026-10", "28.000000", "2026-11", "23.000000", "2026-12", "2.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v58]), "(blank)", FORMAT([@v58], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case18, "Scenario", "13 Month / " & dim_date[year_month], "Metric", "Won Opportunities by Close Date", "Expected", SWITCH(dim_date[year_month], "2026-09", "8.000000", "2026-10", "16.000000", "2026-11", "12.000000", "2026-12", "0.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v97]), "(blank)", FORMAT([@v97], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case18, "Scenario", "13 Month / " & dim_date[year_month], "Metric", "Lost Opportunities by Close Date", "Expected", SWITCH(dim_date[year_month], "2026-09", "7.000000", "2026-10", "12.000000", "2026-11", "11.000000", "2026-12", "2.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v47]), "(blank)", FORMAT([@v47], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case18, "Scenario", "13 Month / " & dim_date[year_month], "Metric", "Won Deal Value by Close Date", "Expected", SWITCH(dim_date[year_month], "2026-09", "668000.000000", "2026-10", "1591000.000000", "2026-11", "1496000.000000", "2026-12", "0.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v94]), "(blank)", FORMAT([@v94], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case18, "Scenario", "13 Month / " & dim_date[year_month], "Metric", "Lost Deal Value by Close Date", "Expected", SWITCH(dim_date[year_month], "2026-09", "1015000.000000", "2026-10", "1268000.000000", "2026-11", "1024000.000000", "2026-12", "327000.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v44]), "(blank)", FORMAT([@v44], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case18, "Scenario", "13 Month / " & dim_date[year_month], "Metric", "Win Rate by Close Date %", "Expected", SWITCH(dim_date[year_month], "2026-09", "0.533333", "2026-10", "0.571429", "2026-11", "0.521739", "2026-12", "0.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v91]), "(blank)", FORMAT([@v91], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case18, "Scenario", "13 Month / " & dim_date[year_month], "Metric", "Average Sales Cycle Days by Close Date", "Expected", SWITCH(dim_date[year_month], "2026-09", "11.800000", "2026-10", "12.964286", "2026-11", "11.652174", "2026-12", "17.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v16]), "(blank)", FORMAT([@v16], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case18, "Scenario", "13 Month / " & dim_date[year_month], "Metric", "Average Won Deal Value by Close Date", "Expected", SWITCH(dim_date[year_month], "2026-09", "83500.000000", "2026-10", "99437.500000", "2026-11", "124666.666667", "2026-12", "(blank)", "(unexpected key)"), "Actual", IF(ISBLANK([@v18]), "(blank)", FORMAT([@v18], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case18, "Scenario", "13 Month / " & dim_date[year_month], "Metric", "Previous Month Won Deal Value", "Expected", SWITCH(dim_date[year_month], "2026-09", "0.000000", "2026-10", "668000.000000", "2026-11", "1591000.000000", "2026-12", "1496000.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v62]), "(blank)", FORMAT([@v62], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case18, "Scenario", "13 Month / " & dim_date[year_month], "Metric", "MoM Won Value Growth %", "Expected", SWITCH(dim_date[year_month], "2026-09", "(blank)", "2026-10", "1.381737", "2026-11", "-0.059711", "2026-12", "-1.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v53]), "(blank)", FORMAT([@v53], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case18, "Scenario", "13 Month / " & dim_date[year_month], "Metric", "MoM Growth Matrix %", "Expected", SWITCH(dim_date[year_month], "2026-09", "(blank)", "2026-10", "1.381737", "2026-11", "-0.059711", "2026-12", "-1.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v52]), "(blank)", FORMAT([@v52], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case18, "Scenario", "13 Month / " & dim_date[year_month], "Metric", "MoM Growth Color", "Expected", SWITCH(dim_date[year_month], "2026-09", "#9CA3AF", "2026-10", "#2E7D32", "2026-11", "#D32F2F", "2026-12", "#D32F2F", "(unexpected key)"), "Actual", IF(ISBLANK([@v51]), "(blank)", [@v51])),
+        SELECTCOLUMNS(__case18, "Scenario", "13 Month / " & dim_date[year_month], "Metric", "Cumulative Won Deal Value", "Expected", SWITCH(dim_date[year_month], "2026-09", "668000.000000", "2026-10", "2259000.000000", "2026-11", "3755000.000000", "2026-12", "3755000.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v33]), "(blank)", FORMAT([@v33], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case18, "Scenario", "13 Month / " & dim_date[year_month], "Metric", "Cumulative Won Opportunities", "Expected", SWITCH(dim_date[year_month], "2026-09", "8.000000", "2026-10", "24.000000", "2026-11", "36.000000", "2026-12", "36.000000", "(unexpected key)"), "Actual", IF(ISBLANK([@v34]), "(blank)", FORMAT([@v34], "0.000000", "en-US"))),
+        SELECTCOLUMNS(__case18, "Scenario", "13 Month / " & dim_date[year_month], "Metric", "Cumulative Win Rate %", "Expected", SWITCH(dim_date[year_month], "2026-09", "0.533333", "2026-10", "0.558140", "2026-11", "0.545455", "2026-12", "0.529412", "(unexpected key)"), "Actual", IF(ISBLANK([@v32]), "(blank)", FORMAT([@v32], "0.000000", "en-US")))
+    )
+VAR __allTests = UNION(__checks1, __checks2, __checks3, __checks4, __checks5, __checks6, __checks7, __checks8, __checks9, __checks10, __checks11, __checks12, __checks13, __checks14, __checks15, __checks16, __checks17, __checks18)
+VAR __failed =
+    FILTER(
+        __allTests,
+        VAR IsPrecisionMetric = [Metric] IN {
+            "Average Open Deal Value",
+            "Average Won Deal Value",
+            "Average Won Deal Value by Close Date"
+        }
+        VAR ExpectedNumber = IFERROR(VALUE([Expected]), BLANK())
+        VAR ActualNumber = IFERROR(VALUE([Actual]), BLANK())
+        VAR IsWithinTolerance =
+            IsPrecisionMetric
+                && NOT ISBLANK(ExpectedNumber)
+                && NOT ISBLANK(ActualNumber)
+                && ABS(ExpectedNumber - ActualNumber) <= 0.0001
+        RETURN NOT ([Expected] == [Actual] || IsWithinTolerance)
+    )
+VAR __bad = COALESCE(COUNTROWS(__failed), 0)
+VAR __seen = COALESCE(COUNTROWS(__allTests), 0)
+VAR __target = 505
+RETURN
+    UNION(
+        ROW(
+            "OrderID", 0,
+            "Status", IF(__bad == 0 && __seen == __target, "PASS", "FAIL"),
+            "Scenario", "All scenarios",
+            "Metric", "97 measures | " & __bad & " mismatches",
+            "Expected", __target & " checks",
+            "Actual", __seen & " checks"
+        ),
+        SELECTCOLUMNS(
+            __failed,
+            "OrderID", 1, "Status", "FAIL", "Scenario", [Scenario],
+            "Metric", [Metric], "Expected", [Expected], "Actual", [Actual]
+        )
+    )
+ORDER BY [OrderID], [Scenario], [Metric]
+
+// Separate Desktop checklist. Do these checks on a working copy. Record observations.
+// 1. Use the navigator to visit each page. Start each case with slicers cleared.
+//    Try Reset Filters after each selection. Verify both the slicers and the numbers.
+// 2. Executive Overview, Referral only. Expect 35 deals and 63.16% wins.
+//    Reset should return 120 and 52.94%.
+// 3. Sales Pipeline Analysis, Negotiation. Expect 24 open deals and INR 2643000.
+// 4. Source Performance, Web only. Expect 34 opportunities, 10 wins and INR 2042000 open.
+// 5. Sales Trends, Oct 2026. Expect 47 created, 28 closed, 16 won and INR 1591000 won.
+//    Select a source too. Verify Reset clears both filters on this page.
+// 6. Account Intelligence, ACC-03 + Web. Expect one A account and INR 256000 won.
+//    Check Pareto and both ABC charts. Clear account only. Expect Web A/B/C = 4/3/20.
+//    Clear Web too. Expect 12/5/10. ACC-02 alone should be C, with a blank won share.
+// 7. Data Quality & Audit, OPP-002. Expect 2 occurrences and INR 78000 excess.
+// 8. Save As a separate working file. Reopen and confirm navigation and reset behavior.
+// 9. Refresh only after pointing the six CSV queries to the same snapshot as described
+//    in section 12 of the project README. Repeat this query after the refresh.
+// A successful query alone does not confirm these UI or refresh checks.
