@@ -9,7 +9,7 @@ The project answers three practical questions: **Where is revenue concentrated? 
 
 > **Dataset:** Synthetic Salesforce-style CRM data, September–December 2026. This is an independent learning project, with no live Salesforce integration or actual customer data.
 
-**Repository status:** Packaging in progress. The folder structure and this overview are available. SQL scripts, seven CSV datasets, the rebuilt SQLite database and SQL validation evidence are now available. Final PBIX, screenshots and detailed DAX evidence are being added in subsequent steps. The project results below describe the tested local project.
+**Repository status:** Packaging in progress. The folder structure and this overview are available. SQL scripts, seven CSV datasets, the rebuilt SQLite database and SQL validation evidence are now available. The supplied PBIX is now available; screenshots and detailed DAX evidence are being added in subsequent steps. The project results below describe the tested local project.
 
 ## Results at a glance
 
@@ -123,7 +123,7 @@ The SQL and data pipeline is runnable now. See the [SQL execution guide](sql/REA
 python rebuild.py
 ```
 
-This creates a fresh `build/` folder and protects existing builds from overwrite. The Power BI report upload is pending. The full workflow is:
+This creates a fresh `build/` folder and protects existing builds from overwrite. Download the [native Power BI report](powerbi/Salesforce_Sales_Pipeline_Analytics.pbix) and read its [setup and verification notes](powerbi/README.md). The full workflow is:
 
 1. Rebuild the synthetic dataset in SQLite using the supplied seed and modeling scripts.
 2. Export or use the validated CSV snapshot.
@@ -131,7 +131,7 @@ This creates a fresh `build/` folder and protects existing builds from overwrite
 4. Refresh, confirm the audit totals and run the corrected regression query in DAX Query View.
 5. Test report navigation, slicers and reset controls.
 
-SQL commands are documented in the execution guide. Power BI file links will be added when that upload is complete.
+SQL commands are documented in the execution guide. The uploaded PBIX is byte-identical to the previously inspected copy; later UI corrections are not independently evidenced by this attachment.
 
 ## Limitations
 
