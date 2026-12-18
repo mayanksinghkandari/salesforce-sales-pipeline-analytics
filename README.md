@@ -9,7 +9,7 @@ The project answers three practical questions: **Where is revenue concentrated? 
 
 > **Dataset:** Synthetic Salesforce-style CRM data, September–December 2026. This is an independent learning project, with no live Salesforce integration or actual customer data.
 
-**Repository status:** Packaging in progress. The folder structure and this overview are available. SQL scripts, seven CSV datasets, the rebuilt SQLite database and SQL validation evidence are now available. The supplied PBIX is now available; screenshots and detailed DAX evidence are being added in subsequent steps. The project results below describe the tested local project.
+**Repository status:** Packaging in progress. The folder structure and this overview are available. SQL scripts, seven CSV datasets, the rebuilt SQLite database and SQL validation evidence are now available. The supplied PBIX is now available; ten author-supplied screenshots are now available; detailed DAX evidence is being added in subsequent steps. The project results below describe the tested local project.
 
 ## Results at a glance
 
@@ -67,7 +67,9 @@ flowchart LR
 | Account Intelligence | Account performance, selected-context Pareto analysis and ABC segmentation |
 | Data Quality & Audit | Duplicate investigation, remaining data-quality issues and financial reconciliation |
 
-Final screenshots will be added to [dashboards/](dashboards/).
+See the [six-page screenshot gallery](dashboards/README.md) and [four validation screenshots](testing/screenshots/README.md). The pipeline preview is Web-filtered; captions document remaining visible UI issues.
+
+![Executive Overview](dashboards/01_executive_overview.webp)
 
 ## Findings and recommended actions
 
